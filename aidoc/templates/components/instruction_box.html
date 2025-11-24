@@ -1,0 +1,20 @@
+{# aidoc/templates/components/instruction_box.html #}
+{% macro instruction_box(title="Instructions", icon="📝", steps=[], id="instruction1") %}
+<div class="aidoc-instruction-box" id="{{ id }}">
+  <div class="instruction-header">
+    <span class="instruction-icon">{{ icon }}</span>
+    <span class="instruction-title">{{ title }}</span>
+  </div>
+
+  <div class="instruction-body">
+    <ul class="instruction-list">
+      {% for step in steps %}
+      <li class="instruction-step">
+        <span class="step-number">{{ loop.index }}.</span>
+        <span class="step-text">{{ step }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endmacro %}

@@ -1,0 +1,40 @@
+{# aidoc/templates/components/navbar.html #}
+{% macro navbar(active="") %}
+<nav class="aidoc-navbar">
+  <div class="nav-container">
+
+    <!-- Logo -->
+    <a class="nav-logo" href="/">
+      <span class="nav-logo-main">AI</span><span class="nav-logo-sub">DoC</span>
+    </a>
+
+    <!-- Mobile toggle -->
+    <button class="nav-toggle" id="navToggleBtn">
+      ☰
+    </button>
+
+    <!-- Menu -->
+    <ul class="nav-menu" id="navMenu">
+      <li class="nav-item {% if active == 'dashboard' %}active{% endif %}">
+        <a href="/dashboard">Dashboard</a>
+      </li>
+      <li class="nav-item {% if active == 'submission' %}active{% endif %}">
+        <a href="/submission/upload">Submission</a>
+      </li>
+      <li class="nav-item {% if active == 'patients' %}active{% endif %}">
+        <a href="/patients">Patients</a>
+      </li>
+      <li class="nav-item {% if active == 'reports' %}active{% endif %}">
+        <a href="/reports">Reports</a>
+      </li>
+      <li class="nav-item {% if active == 'profile' %}active{% endif %}">
+        <a href="/profile">Profile</a>
+      </li>
+      <li class="nav-item logout">
+        <a href="/logout">Logout</a>
+      </li>
+    </ul>
+
+  </div>
+</nav>
+{% endmacro %}

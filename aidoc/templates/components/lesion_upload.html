@@ -1,0 +1,39 @@
+{% macro lesion_upload(name="lesion_image", label="อัปโหลดรูปภาพรอยโรค") %}
+<div class="lesion-upload-component">
+
+  <label class="lesion-label" for="{{ name }}">{{ label }}</label>
+
+  {# BANNER แสดงผลคุณภาพภาพ #}
+  <div id="{{ name }}_quality_banner" class="quality-banner" style="display:none;">
+    <span id="{{ name }}_quality_text"></span>
+  </div>
+
+  <div class="lesion-upload-box" id="{{ name }}_upload_box">
+    <input
+      type="file"
+      name="{{ name }}"
+      id="{{ name }}"
+      accept="image/*"
+      capture="environment"
+      class="lesion-file-input"
+      onchange="previewLesionImage(this, '{{ name }}')"
+      style="display:none"
+    >
+
+    <div class="lesion-upload-ui" onclick="document.getElementById('{{ name }}').click()">
+      <div class="lesion-upload-icon">📷</div>
+      <div class="lesion-upload-text">แตะเพื่อถ่ายภาพหรือเลือกจากคลัง</div>
+      <div class="lesion-upload-subtext">รองรับ JPG / PNG ขนาดไม่เกิน 10MB</div>
+    </div>
+  </div>
+
+  <div class="lesion-preview-section" id="{{ name }}_preview" style="display:none;">
+    <img id="{{ name }}_preview_img" class="lesion-preview-img" />
+    <button type="button"
+            class="btn btn-danger lesion-remove-btn"
+            onclick="removeLesionImage('{{ name }}')">
+      ลบรูป
+    </button>
+  </div>
+</div>
+{% endmacro %}

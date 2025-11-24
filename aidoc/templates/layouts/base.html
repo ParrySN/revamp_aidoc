@@ -1,0 +1,31 @@
+{# aidoc/templates/layouts/base.html #}
+{% import "components/navbar.html" as nav %}
+
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}AIDoC{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  {# Global CSS #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/aidoc_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/instruction_box.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lesion_upload.css') }}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  {{ nav.navbar(active=active_page or '') }}
+
+  <main class="aidoc-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/lesion_upload.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,143 @@
+:root {
+  --aidoc-primary: #00b894;
+  --aidoc-primary-dark: #00695c;
+  --aidoc-accent: #00cec9;
+  --aidoc-bg: #f5fbfa;
+  --aidoc-text: #243b53;
+}
+
+/* แถบด้านบน */
+.aidoc-navbar {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0, 184, 148, 0.12);
+  padding: 10px 0;
+  position: sticky;
+  top: 0;
+  z-index: 2000;
+}
+
+.nav-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* LOGO */
+.nav-logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  text-decoration: none;
+}
+
+.nav-logo-main {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--aidoc-primary-dark);
+}
+
+.nav-logo-sub {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--aidoc-accent);
+}
+
+/* เมนูด้านขวา (desktop) */
+.nav-menu {
+  display: flex;
+  gap: 20px;
+  list-style: none;     /* << กำจัด bullet */
+  margin: 0;
+  padding: 0;
+  align-items: center;
+}
+
+.nav-item a {
+  position: relative;
+  color: var(--aidoc-text);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 14px;
+  padding: 6px 0;
+  transition: color 0.15s ease;
+}
+
+/* underline hover + active */
+.nav-item a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--aidoc-primary), var(--aidoc-accent));
+  transition: width 0.18s ease-out;
+}
+
+.nav-item:hover a {
+  color: var(--aidoc-primary-dark);
+}
+
+.nav-item:hover a::after {
+  width: 100%;
+}
+
+.nav-item.active a {
+  color: var(--aidoc-primary-dark);
+  font-weight: 600;
+}
+
+.nav-item.active a::after {
+  width: 100%;
+}
+
+.nav-item.logout a {
+  color: #d64545;
+}
+
+/* ปุ่ม toggle บนมือถือ */
+.nav-toggle {
+  display: none;
+  font-size: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--aidoc-primary-dark);
+}
+
+/* MOBILE layout */
+@media (max-width: 768px) {
+  .nav-toggle {
+    display: block;
+  }
+
+  .nav-menu {
+    display: none;
+    position: absolute;
+    top: 56px;
+    right: 12px;
+    width: 210px;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.12);
+    flex-direction: column;
+    padding: 10px 12px;
+  }
+
+  .nav-menu.open {
+    display: flex;
+  }
+
+  .nav-item a {
+    padding: 8px 2px;
+  }
+}
