@@ -60,3 +60,5 @@ temp/
 tmp/
 
 *.pyc
+pic/bad.png
+pic/Mouth.jpg

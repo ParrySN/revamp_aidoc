@@ -1,149 +1,142 @@
-# AiDoc - AI-Powered Medical Image Analysis System
+# AiDoc - Medical Image Analysis System
 
-A Flask-based web application for medical lesion image submission and quality analysis with consent tracking.
+A web application for analyzing medical lesion images with AI-powered quality checks and consent tracking.
 
-## Features
+## What Does It Do?
 
-- 📸 **Lesion Image Upload** - Web interface for uploading medical images
-- 🤖 **AI Quality Check** - TensorFlow Lite model for image quality assessment
-- ✅ **Consent Tracking** - GDPR-compliant consent management with audit trails
-- 🗄️ **MySQL Database** - Persistent storage with SQLAlchemy ORM
-- 🔒 **Secure API** - RESTful API endpoints with validation
-- 📊 **Audit Logs** - Complete consent and submission tracking
+- 📸 Upload medical lesion images through a simple web interface
+- 🤖 Automatically check image quality using AI (TensorFlow Lite)
+- ✅ Track patient consent for GDPR compliance
+- 🗄️ Store everything securely in MySQL database
+- 📊 View audit logs to see who consented and when
 
-## Quick Start
+## Getting Started
 
-### Prerequisites
+### What You Need
 
-- Python 3.11+
-- MySQL 8.0+
-- Virtual environment (recommended)
+- Python 3.11 or newer
+- MySQL 8.0 or newer
+- A few minutes to set up
 
-### Installation
+### Installation Steps
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd revamp_aidoc
-   ```
+**1. Get the code**
 
-2. **Create virtual environment**
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+```bash
+git clone <repository-url>
+cd revamp_aidoc
+```
 
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+**2. Set up Python environment**
 
-4. **Configure database**
-   ```bash
-   cp .env.example .env
-   # Edit .env with your MySQL credentials
-   ```
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-5. **Run the application**
-   ```bash
-   python app.py
-   ```
+**3. Install required packages**
 
-6. **Access the application**
-   - Web Interface: http://localhost:5001/submission/upload
-   - API Endpoint: http://localhost:5001/api/v1/
+```bash
+pip install -r requirements.txt
+```
 
-## Project Structure
+**4. Configure your database**
+
+Open `aidoc/core/config.py` and change these settings:
+
+```python
+DB_HOST = 'localhost'        # Your MySQL server
+DB_USER = 'root'             # Your MySQL username
+DB_PASSWORD = 'root'         # Your MySQL password
+```
+
+**5. Start the app**
+
+```bash
+python app.py
+```
+
+**6. Open in your browser**
+
+- Main site: http://localhost:5000/submission/upload
+- API: http://localhost:5000/api/v1/
+
+## How to Use
+
+### Upload Images (Web)
+
+1. Go to http://localhost:5000/submission/upload
+2. Select a lesion image
+3. Check the consent box
+4. Click submit
+
+### Upload Images (API)
+
+```bash
+curl -X POST http://localhost:5000/api/v1/submissions/ \
+  -F "lesion_image=@image.png" \
+  -F "consent=true" \
+  -F "patient_id=123"
+```
+
+### Check Consent History
+
+```bash
+curl http://localhost:5000/api/v1/submissions/audit/consent
+```
+
+## Project Organization
 
 ```
 revamp_aidoc/
 ├── aidoc/
-│   ├── api/              # REST API endpoints
-│   ├── core/             # Core configuration (DB, config)
-│   ├── domain/           # Business logic layer
-│   │   ├── models/       # Database models
-│   │   ├── repositories/ # Data access layer
-│   │   └── services/     # Business services
-│   ├── frontend/         # Web blueprints
-│   ├── static/           # CSS, JS assets
-│   ├── templates/        # HTML templates
-│   └── utils/            # Helper utilities
-├── app.py                # Application entry point
-├── requirements.txt      # Python dependencies
-└── .env.example          # Environment variables template
+│   ├── api/              # API endpoints (REST)
+│   ├── core/             # Database & config
+│   ├── domain/           # Business logic
+│   ├── frontend/         # Web pages
+│   ├── static/           # CSS, JavaScript
+│   └── templates/        # HTML files
+├── app.py                # Start here
+└── requirements.txt      # Python packages needed
 ```
 
-## API Documentation
+## Technology
 
-### Create Submission
-```bash
-POST /api/v1/submissions/
-Content-Type: multipart/form-data
-
-Parameters:
-- lesion_image: File (required)
-- consent: Boolean (required, must be true)
-- patient_id: String (optional)
-```
-
-### Get Consent Audit Log
-```bash
-GET /api/v1/submissions/audit/consent
-```
-
-For detailed API documentation, see [SETUP_CONSENT.md](SETUP_CONSENT.md)
-
-## Tech Stack
-
-- **Backend**: Flask 2.3+
-- **Database**: MySQL with SQLAlchemy ORM
-- **ML**: TensorFlow 2.20+ (TFLite)
+- **Backend**: Flask (Python web framework)
+- **Database**: MySQL
+- **AI**: TensorFlow Lite (image quality)
 - **Image Processing**: Pillow
-- **Frontend**: HTML5, CSS3, JavaScript
 
 ## Configuration
 
-Create a `.env` file with:
+Edit `aidoc/core/config.py` to change settings:
 
-```env
-DB_HOST=localhost
-DB_DATABASE=aidoc_development
-DB_USER=root
-DB_PASSWORD=your_password
+```python
+# Database (change these to your values)
+DB_HOST = 'localhost'
+DB_USER = 'root'
+DB_PASSWORD = 'root'
+
+# Upload limits
+MAX_CONTENT_LENGTH = 15 * 2**20  # 15MB max file size
+
+# AI versions
+AI_LESION_VER = '2.0'
+AI_QUALITY_VER = '1.3'
 ```
-
-## Development
-
-### Running Tests
-```bash
-# Add test commands here
-```
-
-### Code Style
-- Follow PEP 8 guidelines
-- Use meaningful variable names
-- Add docstrings to functions
 
 ## Consent Tracking
 
-This system implements GDPR-compliant consent management:
+The app won't accept submissions without explicit consent:
 
-- ✅ Explicit consent required
-- ✅ Timestamped consent records
-- ✅ Immutable consent trail
-- ✅ Audit log API
-- ✅ Backend validation
+- ✅ User must check the consent box
+- ✅ System records exactly when they consented
+- ✅ You can't change consent records (audit trail)
+- ✅ View all consent history via API
 
-See [SETUP_CONSENT.md](SETUP_CONSENT.md) for details.
+## Need Help?
 
-## License
-
-[Add your license here]
-
-## Contributors
-
-[Add contributors here]
-
-## Support
-
-For issues or questions, please contact the development team.
+- Check [SETUP_CONSENT.md](SETUP_CONSENT.md) for detailed consent setup
+- Make sure MySQL is running
+- Make sure you activated the virtual environment
+- Check that database credentials in `config.py` are correct
