@@ -26,6 +26,28 @@
         <form method="POST" enctype="multipart/form-data" action="">
           {{ comp.lesion_upload(name="lesion_image", label="ถ่ายภาพหรืออัปโหลดรูปภาพรอยโรค") }}
 
+          <!-- Consent Checkbox -->
+          <div class="consent-section" style="margin: 20px 0; padding: 15px; border: 1px solid #d0d0d0; border-radius: 8px; background-color: #f9f9f9;">
+            <label style="display: flex; align-items: start; cursor: pointer;">
+              <input 
+                type="checkbox" 
+                name="consent" 
+                id="consent_checkbox" 
+                value="true" 
+                required 
+                style="margin-right: 10px; margin-top: 3px; width: 18px; height: 18px;"
+              >
+              <span style="font-size: 14px; line-height: 1.5;">
+                <strong style="color: #d63031;">*</strong> 
+                ข้าพเจ้ายินยอมให้ใช้ข้อมูลและภาพถ่ายเพื่อการวิเคราะห์และการวิจัยทางการแพทย์ 
+                (I consent to the use of my data and images for medical analysis and research)
+              </span>
+            </label>
+            <p style="margin: 8px 0 0 28px; font-size: 12px; color: #636e72;">
+              ข้อมูลของคุณจะถูกเก็บรักษาอย่างปลอดภัยและใช้เพื่อวัตถุประสงค์ทางการแพทย์เท่านั้น
+            </p>
+          </div>
+
           <button type="submit" class="btn btn-primary">
             ส่งรูปเพื่อประเมินเบื้องต้น
           </button>
