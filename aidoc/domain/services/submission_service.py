@@ -53,7 +53,7 @@ class SubmissionService:
                         logger.warning(f"Image quality check failed: {quality_result.get('error')}")
                 except Exception as e:
                     # Image quality service unavailable - log and continue
-                    logger.warning(f"Image quality service unavailable: {e}")
+                    logger.warning(f"Image quality service error: {e}")
             
             # STEP 4: Save image file
             lesion_image_file.seek(0)
