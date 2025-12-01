@@ -2,8 +2,8 @@
 from urllib.parse import quote_plus
 
 class Config:
-    # import secrets; print(secrets.token_hex())
-    SECRET_KEY = 'e3c527ed9640360190aea4b8438bf000351c648a46cfdaffa3a1dbfeda64db6d'
+    # Generate new secret key: import secrets; print(secrets.token_hex())
+    SECRET_KEY = 'your-secret-key-here'
     
     # Database configuration for MySQL
     # To use ICOHOLD database, change to 'icohold.anamai.moph.go.th' or 'localhost'
@@ -11,7 +11,7 @@ class Config:
     DB_DATABASE = 'aidoc_development'
     # To use ICOHOLD database, change to 'patiwet' or 'root'
     DB_USER = 'root'
-    # To use ICOHOLD database, change to 'icoh2017p@ssw0rd' or 'root'
+    # To use ICOHOLD database, change to 'icoh2017p@ssw0rd' or 'your-password'
     DB_PASSWORD = 'root'
     
     # URL-encode password to handle special characters like @ in password

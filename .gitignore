@@ -60,5 +60,10 @@ temp/
 tmp/
 
 *.pyc
+
+# Sensitive config files
+aidoc/core/config.py
+
+# Test images
 pic/bad.png
 pic/Mouth.jpg
