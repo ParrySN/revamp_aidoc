@@ -1,5 +1,5 @@
 # api.py
-from fastapi import APIRouter, File, UploadFile, HTTPException
+from fastapi import APIRouter, File, UploadFile, Form, HTTPException
 from pydantic import BaseModel
 from service import ImageQualityService
 
@@ -8,6 +8,7 @@ router = APIRouter()
 class Base64ImageRequest(BaseModel):
     """Request model for base64 image input"""
     image_base64: str
+    role: str = 'patient' 
 
 class QualityResponse(BaseModel):
     """Response model for quality check results"""
@@ -15,6 +16,7 @@ class QualityResponse(BaseModel):
     class_id: int = None
     class_name: str = None
     confident: float = None
+    role_message: str = None
     error: str = None
 
 class ClassesResponse(BaseModel):
@@ -52,15 +54,16 @@ async def get_classes():
     return {"classes": ImageQualityService.get_classes()}
 
 @router.post("/check", response_model=QualityResponse)
-async def check_quality(image: UploadFile = File(...)):
+async def check_quality(image: UploadFile = File(...), role: str = Form('patient')):
     """
     Check image quality from uploaded file
     
     Args:
         image: Image file upload
+        role: User role (patient/dentist) - optional, defaults to 'patient'
         
     Returns:
-        QualityResponse: Prediction results
+        QualityResponse: Prediction results with role-specific message
     """
     try:
         # Read image bytes
@@ -71,6 +74,12 @@ async def check_quality(image: UploadFile = File(...)):
         
         if not result["success"]:
             raise HTTPException(status_code=400, detail=result.get("error", "Unknown error"))
+        
+        # Add role-specific message
+        result["role_message"] = ImageQualityService.get_role_message(
+            result["class_name"], 
+            role
+        )
         
         return result
         
@@ -85,10 +94,10 @@ async def check_quality_base64(request: Base64ImageRequest):
     Check image quality from base64 encoded image
     
     Args:
-        request: Request containing base64 encoded image
+        request: Request containing base64 encoded image and role
         
     Returns:
-        QualityResponse: Prediction results
+        QualityResponse: Prediction results with role-specific message
     """
     try:
         # Check quality
@@ -96,6 +105,12 @@ async def check_quality_base64(request: Base64ImageRequest):
         
         if not result["success"]:
             raise HTTPException(status_code=400, detail=result.get("error", "Unknown error"))
+        
+        # Add role-specific message
+        result["role_message"] = ImageQualityService.get_role_message(
+            result["class_name"], 
+            request.role
+        )
         
         return result
         

@@ -7,6 +7,22 @@ from model import ImageQualityModel
 class ImageQualityService:
     """Service layer for image quality checking operations"""
     
+    # Role-based messages for quality check
+    ROLE_MESSAGES = {
+        'patient': {
+            'Standard': 'รูปชัดเจด พร้อมส่งประเมินเบื้องต้น',
+            'Mis Orientation': 'รูปไม่ตรง กรุณาถ่ายใหม่ให้ตรงตามตำแหน่ง',
+            'Non Standard': 'คุณภาพรูปไม่เพียงพอ กรุณาถ่ายใหม่',
+            'Others': 'รูปไม่เหมาะสม กรุณาถ่ายใหม่'
+        },
+        'dentist': {
+            'Standard': 'คุณภาพดีมาก สามารถใช้วินิจฉัยได้',
+            'Mis Orientation': 'รูปภาพไม่ตรงตามมุมมาตรฐาน ควรถ่ายใหม่',
+            'Non Standard': 'คุณภาพไม่ได้มาตรฐาน ไม่แนะนำให้ใช้วินิจฉัย',
+            'Others': 'รูปภาพไม่เหมาะสม ไม่สามารถใช้ประเมินได้'
+        },
+    }
+    
     @staticmethod
     def _prepare_image(image: Image.Image) -> Image.Image:
         """
@@ -87,6 +103,29 @@ class ImageQualityService:
                 "success": False,
                 "error": f"Failed to decode base64 image: {str(e)}"
             }
+    
+    @staticmethod
+    def get_role_message(class_name: str, role: str) -> str:
+        """
+        Get role-specific message based on quality class and user role
+        
+        Args:
+            class_name: Quality class name ('Standard', 'Mis Orientation', etc.)
+            role: User role ('patient', 'dentist', 'admin')
+        
+        Returns:
+            str: Role-appropriate message
+        """
+        role = role.lower() if role else 'patient'
+        
+        # Default to patient if role not found
+        if role not in ImageQualityService.ROLE_MESSAGES:
+            role = 'patient'
+        
+        return ImageQualityService.ROLE_MESSAGES[role].get(
+            class_name,
+            ImageQualityService.ROLE_MESSAGES[role]['Others']
+        )
     
     @staticmethod
     def get_classes() -> list:
