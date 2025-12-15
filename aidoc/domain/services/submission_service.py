@@ -2,7 +2,8 @@ from aidoc.domain.repositories.submission_repository import (
     get_paginated_submissions,
     get_filtered_submissions,
     get_submissions_summary,
-    check_user_exists
+    check_user_exists,
+    get_submission_by_id
 )
 
 
@@ -42,4 +43,11 @@ def filter_submissions(page=1, per_page=10, ai_result=None, province=None, follo
 
 def get_summary():
     return get_submissions_summary()
+
+
+def get_submission_detail(submission_id):
+    submission = get_submission_by_id(submission_id)
+    if not submission:
+        raise ValueError("Submission not found")
+    return submission
 

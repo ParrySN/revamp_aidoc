@@ -25,21 +25,23 @@ def get_paginated_submissions(page=1, per_page=10, status=None, patient_id=None)
     cursor.execute(f"SELECT COUNT(*) as total FROM submission_record sr {where_sql}", params)
     total = cursor.fetchone()["total"]
     
-    # Get paginated items with AI prediction interpretation
+    # Get paginated items with only necessary fields
     query = f"""
         SELECT 
-            sr.*,
-            CASE 
-                WHEN sr.lesion_ai_version IS NULL OR sr.lesion_ai_version = '1.0' THEN
-                    CASE sr.ai_prediction
-                        WHEN '0' THEN 'ปกติ'
-                        WHEN '1' THEN 'ก่อนมะเร็ง'
-                        WHEN '2' THEN 'มะเร็ง'
-                        ELSE sr.ai_prediction
-                    END
-                ELSE sr.ai_prediction
-            END as ai_prediction_label
+            sr.id,
+            sr.patient_id,
+            sr.sender_id,
+            sr.case_report,
+            sr.fname,
+            sr.location_province,
+            sr.ai_prediction,
+            sr.created_at,
+            sr.channel,
+            u.name as patient_name,
+            u.surname as patient_surname,
+            TIMESTAMPDIFF(YEAR, u.birthdate, CURDATE()) as patient_age
         FROM submission_record sr
+        LEFT JOIN user u ON sr.patient_id = u.id AND u.is_patient = 1
         {where_sql}
         ORDER BY sr.created_at DESC
         LIMIT %s OFFSET %s
@@ -83,23 +85,25 @@ def get_filtered_submissions(page=1, per_page=10, ai_result=None, province=None,
     """, params)
     total = cursor.fetchone()["total"]
     
-    # Get paginated items with AI prediction interpretation
+    # Get paginated items with only necessary fields
     query = f"""
         SELECT 
-            sr.*,
+            sr.id,
+            sr.patient_id,
+            sr.sender_id,
+            sr.case_report,
+            sr.fname,
+            sr.location_province,
+            sr.ai_prediction,
+            sr.created_at,
+            sr.channel,
             fr.followup_request_status,
-            CASE 
-                WHEN sr.lesion_ai_version IS NULL OR sr.lesion_ai_version = '1.0' THEN
-                    CASE sr.ai_prediction
-                        WHEN '0' THEN 'ปกติ'
-                        WHEN '1' THEN 'ก่อนมะเร็ง'
-                        WHEN '2' THEN 'มะเร็ง'
-                        ELSE sr.ai_prediction
-                    END
-                ELSE sr.ai_prediction
-            END as ai_prediction_label
+            u.name as patient_name,
+            u.surname as patient_surname,
+            TIMESTAMPDIFF(YEAR, u.birthdate, CURDATE()) as patient_age
         FROM submission_record sr
         LEFT JOIN followup_request fr ON sr.id = fr.submission_id
+        LEFT JOIN user u ON sr.patient_id = u.id AND u.is_patient = 1
         {where_sql}
         ORDER BY sr.created_at DESC
         LIMIT %s OFFSET %s
@@ -128,6 +132,13 @@ def get_submissions_summary():
                         WHEN '2' THEN 'มะเร็ง'
                         ELSE ai_prediction
                     END
+                WHEN lesion_ai_version = '2.0' THEN
+                    CASE ai_prediction
+                        WHEN '0' THEN 'ปกติ'
+                        WHEN '1' THEN 'ก่อนมะเร็ง'
+                        WHEN '2' THEN 'มะเร็ง'
+                        ELSE ai_prediction
+                    END
                 ELSE ai_prediction
             END as prediction_label,
             COUNT(*) as count 
@@ -147,4 +158,34 @@ def check_user_exists(user_id):
     cursor.execute("SELECT COUNT(*) as count FROM submission_record WHERE patient_id = %s", [user_id])
     result = cursor.fetchone()
     return result["count"] > 0
+
+
+def get_submission_by_id(submission_id):
+    db, cursor = get_db()
+    
+    query = """
+        SELECT 
+            sr.*,
+            u.name as patient_name,
+            u.surname as patient_surname,
+            u.birthdate as patient_birthdate,
+            u.sex as patient_sex,
+            u.phone as patient_phone,
+            u.national_id as patient_national_id,
+            TIMESTAMPDIFF(YEAR, u.birthdate, CURDATE()) as patient_age,
+            sender.name as sender_name,
+            sender.surname as sender_surname,
+            dentist.name as dentist_name,
+            dentist.surname as dentist_surname
+        FROM submission_record sr
+        LEFT JOIN user u ON sr.patient_id = u.id AND u.is_patient = 1
+        LEFT JOIN user sender ON sr.sender_id = sender.id
+        LEFT JOIN user dentist ON sr.dentist_id = dentist.id AND dentist.is_specialist = 1
+        WHERE sr.id = %s
+    """
+    
+    cursor.execute(query, [submission_id])
+    result = cursor.fetchone()
+    
+    return dict(result) if result else None
 

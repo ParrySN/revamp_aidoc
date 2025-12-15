@@ -2,7 +2,8 @@ from flask import Blueprint, request, jsonify
 from aidoc.domain.services.submission_service import (
     get_submissions_list,
     filter_submissions,
-    get_summary
+    get_summary,
+    get_submission_detail
 )
 
 bp = Blueprint("submission_api", __name__, url_prefix="/api/v1/submissions")
@@ -47,6 +48,18 @@ def list_summary():
         result = get_summary()
         return jsonify(result), 200
         
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@bp.get("/<int:submission_id>")
+def get_submission(submission_id):
+    try:
+        result = get_submission_detail(submission_id)
+        return jsonify(result), 200
+        
+    except ValueError as e:
+        return jsonify({"success": False, "error": str(e)}), 404
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
